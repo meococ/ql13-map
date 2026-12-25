@@ -3,93 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="refresh" content="0;url=https://stating-ballot-saves-vary.trycloudflare.com" />
   <title>Metro QL13 — Bản đồ Hiện trạng &amp; Quy hoạch GPMB</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      height: 100vh; display: grid; place-items: center;
-      background: radial-gradient(circle at 20% 20%, #162238 0%, #0b1018 70%);
-      color: #f5f7fa;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      padding: 20px;
-    }
-    .card {
-      width: min(380px, 100%); padding: 28px 24px; border-radius: 20px;
-      background: rgba(28, 32, 42, 0.84);
-      backdrop-filter: blur(24px);
-      border: 0.5px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-      text-align: center;
-    }
-    .badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 11px; font-weight: 600; color: #30d158;
-      background: rgba(48, 209, 88, 0.14); padding: 4px 10px;
-      border-radius: 999px; margin-bottom: 14px;
-    }
-    .badge.off { color: #ff9f0a; background: rgba(255, 159, 10, 0.16); }
+    body { height: 100vh; display: grid; place-items: center; background: radial-gradient(circle at 20% 20%, #162238 0%, #0b1018 70%); color: #f5f7fa; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; padding: 20px; }
+    .card { width: min(380px, 100%); padding: 28px 24px; border-radius: 20px; background: rgba(28, 32, 42, 0.86); border: 0.5px solid rgba(255, 255, 255, 0.14); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); text-align: center; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #30d158; background: rgba(48, 209, 88, 0.14); padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-    h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 8px; }
+    h1 { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
     p { font-size: 13px; color: rgba(235, 235, 245, 0.68); line-height: 1.5; }
-    .spinner {
-      width: 28px; height: 28px; margin: 18px auto 6px;
-      border: 2.5px solid rgba(255,255,255,0.16); border-top-color: #0a84ff;
-      border-radius: 50%; animation: spin 0.75s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .btn {
-      display: inline-block; margin-top: 18px; padding: 10px 20px;
-      border-radius: 10px; border: none; background: #0a84ff; color: #fff;
-      font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer;
-    }
-    .btn:hover { filter: brightness(1.08); }
-    .hidden { display: none; }
+    .btn { display: inline-block; margin-top: 18px; padding: 10px 22px; border-radius: 10px; background: #0a84ff; color: #fff; font-size: 13.5px; font-weight: 600; text-decoration: none; }
     .meta { margin-top: 12px; font-size: 11px; color: rgba(235,235,245,0.42); }
   </style>
+  <script>window.location.replace("https://stating-ballot-saves-vary.trycloudflare.com");</script>
 </head>
 <body>
   <div class="card">
-    <div id="badge" class="badge"><span class="dot"></span><span id="badgeText">Đang kết nối</span></div>
+    <div class="badge"><span class="dot"></span><span>Đang hoạt động</span></div>
     <h1>Bản đồ Metro QL13</h1>
-    <p id="msg">Đang kết nối tới máy chủ bản đồ hiện trạng &amp; quy hoạch GPMB...</p>
-    <div id="spin" class="spinner"></div>
-    <a id="openBtn" class="btn hidden" href="#">Mở bản đồ ngay</a>
-    <button id="retryBtn" class="btn hidden" onclick="location.reload()">Thử kết nối lại</button>
-    <div id="meta" class="meta"></div>
+    <p>Đang chuyển vào bản đồ hiện trạng &amp; quy hoạch GPMB...</p>
+    <a class="btn" href="https://stating-ballot-saves-vary.trycloudflare.com">Mở bản đồ ngay</a>
+    <div class="meta">Cập nhật: 14:24 25/12/2026</div>
   </div>
-  <script>
-    const RAW_URL = "https://gist.githubusercontent.com/meococ/c4e7793fb367d0a748c3d9830d0d517b/raw/ql13_endpoint.json";
-    async function boot() {
-      try {
-        const res = await fetch(RAW_URL + "?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const info = await res.json();
-        if (info.active && info.url && info.url.startsWith("https://")) {
-          document.getElementById("badgeText").textContent = "Đang hoạt động";
-          document.getElementById("msg").textContent = "Đang mở bản đồ trực tuyến...";
-          const btn = document.getElementById("openBtn");
-          btn.href = info.url;
-          btn.classList.remove("hidden");
-          if (info.updated_at) document.getElementById("meta").textContent = "Cập nhật: " + info.updated_at;
-          window.location.replace(info.url);
-          return;
-        }
-        showOffline(info.updated_at ? ("Phiên gần nhất: " + info.updated_at) : "");
-      } catch (err) {
-        showOffline("Không đọc được trạng thái kết nối (" + err.message + ")");
-      }
-    }
-    function showOffline(detail) {
-      document.getElementById("spin").classList.add("hidden");
-      const b = document.getElementById("badge");
-      b.classList.add("off");
-      document.getElementById("badgeText").textContent = "Đang tạm đóng";
-      document.getElementById("msg").textContent =
-        "Liên kết chia sẻ bản đồ hiện đang tắt trên máy chủ. Vui lòng nhắn người gửi bật lại CHIA_SE_LINK.bat rồi thử lại.";
-      document.getElementById("retryBtn").classList.remove("hidden");
-      document.getElementById("meta").textContent = detail;
-    }
-    boot();
-  </script>
 </body>
 </html>
