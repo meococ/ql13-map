@@ -51,24 +51,22 @@
   <div class="card">
     <div id="badge" class="badge"><span class="dot"></span><span id="badgeText">Đang kết nối</span></div>
     <h1>Bản đồ Metro QL13</h1>
-    <p id="msg">Đang kiểm tra kết nối tới máy chủ bản đồ hiện trạng &amp; quy hoạch GPMB...</p>
+    <p id="msg">Đang kết nối tới máy chủ bản đồ hiện trạng &amp; quy hoạch GPMB...</p>
     <div id="spin" class="spinner"></div>
     <a id="openBtn" class="btn hidden" href="#">Mở bản đồ ngay</a>
     <button id="retryBtn" class="btn hidden" onclick="location.reload()">Thử kết nối lại</button>
     <div id="meta" class="meta"></div>
   </div>
   <script>
-    const GIST_API = "https://api.github.com/gists/c4e7793fb367d0a748c3d9830d0d517b";
+    const RAW_URL = "https://gist.githubusercontent.com/meococ/c4e7793fb367d0a748c3d9830d0d517b/raw/ql13_endpoint.json";
     async function boot() {
       try {
-        const res = await fetch(GIST_API + "?t=" + Date.now(), { cache: "no-store" });
+        const res = await fetch(RAW_URL + "?t=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const gist = await res.json();
-        const raw = gist.files && gist.files["ql13_endpoint.json"] && gist.files["ql13_endpoint.json"].content;
-        const info = JSON.parse(raw || "{}");
+        const info = await res.json();
         if (info.active && info.url && info.url.startsWith("https://")) {
           document.getElementById("badgeText").textContent = "Đang hoạt động";
-          document.getElementById("msg").textContent = "Đang chuyển vào bản đồ trực tuyến...";
+          document.getElementById("msg").textContent = "Đang mở bản đồ trực tuyến...";
           const btn = document.getElementById("openBtn");
           btn.href = info.url;
           btn.classList.remove("hidden");
