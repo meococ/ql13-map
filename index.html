@@ -8,9 +8,11 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #0b1018; color: #f5f7fa; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
-    #frame { position: fixed; inset: 0; width: 100vw; height: 100vh; border: 0; display: none; background: #0b1018; }
-    #overlay { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 20% 20%, #162238 0%, #0b1018 70%); padding: 20px; z-index: 10; }
-    .card { width: min(380px, 100%); padding: 28px 24px; border-radius: 20px; background: rgba(28, 32, 42, 0.86); backdrop-filter: blur(24px); border: 0.5px solid rgba(255, 255, 255, 0.14); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); text-align: center; }
+    /* IMPORTANT: Keep iframe ALWAYS full-size (display: block, 100%x100%) so WebGL canvas never initializes at 0x0 / 400x300! */
+    #frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #0b1018; z-index: 1; }
+    #overlay { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 20% 20%, #162238 0%, #0b1018 70%); padding: 20px; z-index: 10; transition: opacity 0.22s ease; }
+    #overlay.hidden { display: none !important; }
+    .card { width: min(380px, 100%); padding: 28px 24px; border-radius: 20px; background: rgba(28, 32, 42, 0.90); border: 0.5px solid rgba(255, 255, 255, 0.14); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); text-align: center; }
     .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #30d158; background: rgba(48, 209, 88, 0.14); padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
     .badge.off { color: #ff9f0a; background: rgba(255, 159, 10, 0.16); }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
@@ -42,7 +44,6 @@
 
     async function boot() {
       overlay.classList.remove("hidden");
-      frame.style.display = "none";
       document.getElementById("spin").classList.remove("hidden");
       document.getElementById("retryBtn").classList.add("hidden");
       document.getElementById("badge").classList.remove("off");
@@ -53,10 +54,13 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const info = await res.json();
         if (info.active && info.url && info.url.startsWith("https://")) {
-          // Verify tunnel is actually alive before showing iframe (prevents 1033 screen)
+          // Fast ping with timeout to verify tunnel is alive before showing iframe
           let alive = false;
           try {
-            const p = await fetch(info.url + "/api/ping?t=" + Date.now(), { mode: "no-cors", cache: "no-store" });
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 4500);
+            const p = await fetch(info.url + "/api/ping?t=" + Date.now(), { mode: "no-cors", cache: "no-store", signal: ctrl.signal });
+            clearTimeout(tid);
             alive = Boolean(p);
           } catch (_) {
             alive = false;
@@ -65,16 +69,15 @@
             showOffline("Máy chủ vừa tạm ngắt kết nối.");
             return;
           }
-          frame.onload = () => {
-            frame.style.display = "block";
+          let done = false;
+          const reveal = () => {
+            if (done) return;
+            done = true;
             overlay.classList.add("hidden");
           };
+          frame.onload = reveal;
           frame.src = info.url;
-          // Fallback hide overlay in case onload fired fast or cached
-          setTimeout(() => {
-            frame.style.display = "block";
-            overlay.classList.add("hidden");
-          }, 2200);
+          setTimeout(reveal, 1600);
           return;
         }
         showOffline(info.updated_at ? ("Đóng lúc: " + info.updated_at) : "");
